@@ -1,0 +1,112 @@
+.skills {
+  position: relative;
+  z-index: 1;
+}
+
+.skillsGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.skillCard {
+  background: var(--bg-card);
+  border-top: 1px solid var(--border-accent);
+  border-radius: var(--radius-md);
+  padding: 32px 28px;
+  position: relative;
+  overflow: hidden;
+  transition: all var(--transition-smooth);
+  animation: float 3s ease-in-out infinite;
+}
+
+.skillCard:nth-child(2) {
+  animation-delay: 0.7s;
+}
+
+.skillCard:nth-child(3) {
+  animation-delay: 1.4s;
+  animation-name: floatReverse;
+}
+
+.skillCard:nth-child(4) {
+  animation-delay: 2.1s;
+}
+
+.skillCard::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--accent-cyan), transparent 80%);
+}
+
+.skillCard:hover {
+  background: var(--bg-card-hover);
+  box-shadow: 0 8px 40px rgba(0, 212, 255, 0.06);
+  transform: translateY(-4px);
+}
+
+.skillCardHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.skillIcon {
+  font-size: 1.5rem;
+  color: var(--accent-cyan);
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-cyan-dim);
+  border-radius: var(--radius-sm);
+}
+
+.skillLabel {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.skillTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.skillTag {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 6px 14px;
+  background: rgba(0, 212, 255, 0.06);
+  border: 1px solid var(--border-subtle);
+  border-radius: 100px;
+  color: var(--text-secondary);
+  transition: all var(--transition-fast);
+  letter-spacing: 0.3px;
+}
+
+.skillTag:hover {
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+  background: var(--accent-cyan-dim);
+  box-shadow: 0 0 12px rgba(0, 212, 255, 0.1);
+}
+
+@media (max-width: 768px) {
+  .skillsGrid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .skillCard {
+    padding: 24px 20px;
+  }
+}

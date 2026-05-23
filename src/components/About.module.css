@@ -1,0 +1,116 @@
+.about {
+  position: relative;
+  z-index: 1;
+}
+
+.aboutGrid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 60px;
+  align-items: start;
+}
+
+.bioSection {
+  border-left: 1px solid var(--accent-cyan);
+  padding-left: 32px;
+}
+
+.bioText {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  line-height: 1.85;
+  color: var(--text-secondary);
+}
+
+.bioHighlight {
+  color: var(--accent-cyan);
+  font-weight: 500;
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.statCard {
+  background: var(--bg-card);
+  border-top: 1px solid var(--border-accent);
+  border-radius: var(--radius-md);
+  padding: 28px 24px;
+  text-align: center;
+  animation: float 3s ease-in-out infinite;
+  transition: all var(--transition-smooth);
+  position: relative;
+  overflow: hidden;
+}
+
+.statCard::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+
+.statCard:hover::before {
+  opacity: 1;
+}
+
+.statCard:hover {
+  background: var(--bg-card-hover);
+  box-shadow: 0 8px 32px rgba(0, 212, 255, 0.08);
+  transform: translateY(-3px);
+}
+
+.statCard:nth-child(2) {
+  animation-delay: 0.5s;
+}
+
+.statCard:nth-child(3) {
+  animation-delay: 1s;
+}
+
+.statCard:nth-child(4) {
+  animation-delay: 1.5s;
+}
+
+.statValue {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--accent-cyan);
+  margin-bottom: 4px;
+}
+
+.statLabel {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-tertiary);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+@media (max-width: 768px) {
+  .aboutGrid {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .statsGrid {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .statCard {
+    padding: 20px 16px;
+  }
+
+  .statValue {
+    font-size: 1.5rem;
+  }
+}
