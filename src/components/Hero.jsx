@@ -122,7 +122,7 @@ const Hero = () => {
             onMouseMove={handleMagnetic}
             onMouseLeave={resetMagnetic}
           >
-            Download CV
+            Contact Info
           </a>
         </motion.div>
       </motion.div>
