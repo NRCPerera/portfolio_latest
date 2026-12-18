@@ -61,7 +61,7 @@
   border-radius: 8px;
   box-shadow: 0 12px 25px #05051066;
 }
-.status { color: #c5d9fa; font-size: .84rem; margin-top: 18px; font-weight: 550; }
+.status { color: light-dark(#364f72, #c5d9fa); font-size: .84rem; margin-top: 18px; font-weight: 550; }
 .body { display: flex; flex: 1; flex-direction: column; padding: clamp(18px, 2vw, 28px); }
 .body small, .sheet small { color: var(--cyan); font-size: .78rem; font-weight: 550; }
 .body h3 { font-size: 1.45rem; margin: 10px 0 14px; }
@@ -112,7 +112,7 @@
   background: var(--surface);
   color: var(--text);
   padding: 0;
-  border: 1px solid #30405a;
+  border: 1px solid light-dark(#cedaea, #30405a);
   border-radius: var(--radius);
   width: min(920px, 94vw);
   max-width: none;
@@ -138,15 +138,15 @@
 .sheet h3 { font-size: clamp(1.8rem, 4vw, 2.6rem); margin-bottom: 10px; }
 .sheet h4 { font-size: 1.1rem; margin: 0 0 8px; }
 .sheet section { margin-top: 28px; }
-.sheet .links { margin-top: 16px; color: #86baff; }
+.sheet .links { margin-top: 16px; color: light-dark(#155ed1, #86baff); }
 .sheet p { font-size: .96rem; }
 .columns, .gallery[data-project="green-build"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.role { padding: 20px; border-left: 2px solid var(--blue); background: #152237; }
-.role p { color: #cbd8eb; }
+.role { padding: 20px; border-left: 2px solid var(--blue); background: light-dark(#edf4ff, #152237); }
+.role p { color: light-dark(#294568, #cbd8eb); }
 .gallery { margin-top: 18px; gap: 16px; }
 .gallery figure, .gallery dl, .gallery dd { margin: 0; }
 .gallery a { display: block; overflow: hidden; border-radius: 10px; aspect-ratio: 1; }
-.gallery figcaption { margin-top: 8px; font-size: .83rem; color: #bacce1; }
+.gallery figcaption { margin-top: 8px; font-size: .83rem; color: light-dark(#465870, #bacce1); }
 .gallery figcaption svg { vertical-align: middle; }
 .gallery[data-project="technical-document-agent"] { grid-template-columns: 1fr; }
 .gallery[data-project="technical-document-agent"] a { aspect-ratio: 1366 / 800; }

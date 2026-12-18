@@ -1,10 +1,32 @@
 import { useEffect, useRef, useState } from 'react'
-import { Menu, X } from 'lucide-react'
+import { Menu, Moon, Sun, X } from 'lucide-react'
 import { Brand } from './Shared'
 import styles from './Navbar.module.css'
 
 const links = ['Home', 'About', 'Experience', 'Projects', 'Skills', 'Contact']
 const sectionId = label => label === 'Home' ? 'hero' : label.toLowerCase()
+
+function ThemeSwitch() {
+  const [light, setLight] = useState(() => document.documentElement.dataset.theme === 'light')
+  const next = light ? 'dark' : 'light'
+  const label = `Switch to ${next} mode`
+
+  function switchTheme() {
+    const root = document.documentElement
+    root.dataset.theme = next
+    document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--bg').trim()
+    setLight(!light)
+    try {
+      localStorage.setItem('theme', next)
+    } catch { /* The switch still works for this visit. */ }
+  }
+
+  return (
+    <button type="button" className={styles.theme} aria-label={label} title={label} onClick={switchTheme}>
+      {light ? <Moon aria-hidden="true" /> : <Sun aria-hidden="true" />}
+    </button>
+  )
+}
 
 export default function Navbar() {
   const [open, setOpen] = useState(false)
@@ -64,6 +86,7 @@ export default function Navbar() {
             </a>
           ))}
         </div>
+        <ThemeSwitch />
       </div>
     </nav>
   )

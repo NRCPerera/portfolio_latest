@@ -8,7 +8,7 @@
   border-top: 1px solid var(--line);
 }
 .skill h3 { display: flex; align-items: center; gap: 14px; font-size: 1.12rem; }
-.skill svg { flex-shrink: 0; color: #74acff; }
+.skill svg { flex-shrink: 0; color: light-dark(#155ed1, #74acff); }
 .skill ul { margin: 0; }
 .skill p { font-size: .9rem; }
 @media (max-width: 960px) {

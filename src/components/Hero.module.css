@@ -1,6 +1,6 @@
 .hero {
   overflow: hidden;
-  background: radial-gradient(ellipse 48% 63% at 78% 47%, #10274a91, transparent);
+  background: radial-gradient(ellipse 48% 63% at 78% 47%, light-dark(#c7e1ff91, #10274a91), transparent);
 }
 .inner {
   min-height: clamp(600px, 85svh, 860px);
@@ -35,7 +35,7 @@
   letter-spacing: -.055em;
 }
 .copy h1 span { color: var(--blue); }
-.copy .intro { max-width: 46ch; line-height: 1.7; color: #b5bfd0; font-size: clamp(1rem, 1.32vw, 1.15rem); }
+.copy .intro { max-width: 46ch; line-height: 1.7; color: light-dark(#41536b, #b5bfd0); font-size: clamp(1rem, 1.32vw, 1.15rem); }
 .copy :global(.actions) { display: flex; margin: 32px 0 18px; }
 .visual {
   position: relative;
@@ -43,7 +43,7 @@
   margin-left: -3%;
   aspect-ratio: 1;
   pointer-events: none;
-  background: radial-gradient(ellipse 44% 46% at 44% 46%, #16499188, transparent);
+  background: radial-gradient(ellipse 44% 46% at 44% 46%, light-dark(#91c5ff88, #16499188), transparent);
 }
 .visual::after {
   content: '';
@@ -51,29 +51,8 @@
   inset: 88% 15% 2%;
   background: radial-gradient(ellipse, #2a71e52b, transparent 68%);
 }
-.visual::before, .visual > :is(div, video) { position: absolute !important; inset: 0; transition: opacity .55s; }
-.visual::before { content: ''; background: url('./hero-poster.webp') center / contain no-repeat; }
-.visual > :is(div, video), .visual[data-ready="true"]::before { opacity: 0; }
+.visual > :is(div, video) { position: absolute !important; inset: 0; opacity: 0; transition: opacity .4s; }
 .visual[data-ready="true"] > :is(div, video) { opacity: 1; }
-.control {
-  pointer-events: auto;
-  position: absolute;
-  right: 6%;
-  bottom: 6%;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 0 12px;
-  min-width: 44px;
-  font-size: .86rem;
-  height: 44px;
-  border: 1px solid #495d79;
-  border-radius: 24px;
-  background: var(--secondary);
-}
-.control:hover { color: var(--cyan); border-color: currentColor; }
 .visual > video {
   width: 100%;
   height: 100%;

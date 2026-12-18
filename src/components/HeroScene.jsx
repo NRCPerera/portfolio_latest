@@ -60,7 +60,7 @@ const bands = [
   y, radius, height, tilt, speed, shape: profile(radius, height),
 }))
 
-function Sculpture({ pointer, onReady, onFailure }) {
+function Sculpture({ pointer, reduced, onReady, onFailure }) {
   const group = useRef()
   const orbits = useRef([])
   const keyLight = useRef()
@@ -87,10 +87,10 @@ function Sculpture({ pointer, onReady, onFailure }) {
   useFrame((_, delta) => {
     const dt = Math.min(delta, .12)
     if (!time.current) onReady()
-    time.current += dt
+    time.current += dt * (reduced ? .3 : 1)
     const t = time.current
     const object = group.current
-    const { x, y } = pointer.current
+    const { x, y } = reduced ? { x: 0, y: 0 } : pointer.current
     // Move the soft highlight with the pointer so the bevels read as metal.
     const light = keyLight.current.position
     light.x = MathUtils.damp(light.x, -1.55 + x * .48, 4, dt)

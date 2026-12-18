@@ -15,7 +15,7 @@
   min-height: 48px;
   padding-bottom: 6px;
   border-bottom: 1px solid var(--blue);
-  color: #88bcff;
+  color: light-dark(#155ed1, #88bcff);
   font: 600 clamp(1.2rem, 2.25vw, 2rem)/1.45 var(--display);
   letter-spacing: -.03em;
 }

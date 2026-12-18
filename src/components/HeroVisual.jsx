@@ -1,6 +1,5 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import styles from './Hero.module.css'
-import { Pause, Play } from 'lucide-react'
 import loop from './rings.mp4'
 
 const Scene = lazy(() => import('./HeroScene'))
@@ -27,14 +26,10 @@ export default function HeroVisual() {
   const root = useRef(null)
   const video = useRef(null)
   const pointer = useRef({ x: 0, y: 0 })
-  const [mode, setMode] = useState('poster')
-  const [visible, setVisible] = useState(false)
+  const [mode, setMode] = useState('idle')
+  const [active, setVisible] = useState(false)
   const [ready, setReady] = useState(false)
-  const [paused, setPaused] = useState(() =>
-    matchMedia(motionQuery).matches || Boolean(navigator.connection?.saveData) ||
-    navigator.deviceMemory <= 2 || /^(slow-)?2g$/.test(navigator.connection?.effectiveType)
-  )
-  const active = visible && !paused
+  const [reduced, setReduced] = useState(() => matchMedia(motionQuery).matches)
   const fallback = useCallback(() => {
     setReady(false)
     setMode('video')
@@ -42,7 +37,7 @@ export default function HeroVisual() {
 
   useEffect(() => {
     const motion = matchMedia(motionQuery)
-    const preferenceChanged = () => setPaused(motion.matches)
+    const preferenceChanged = () => setReduced(motion.matches)
     let inView = false
     function update() {
       setVisible(inView && !document.hidden && !document.querySelector('dialog[open]'))
@@ -65,24 +60,39 @@ export default function HeroVisual() {
   }, [])
 
   useEffect(() => {
-    if (active && mode === 'poster') setMode(supportsWebGL() ? 'webgl' : 'video')
+    if (active && mode === 'idle') setMode(supportsWebGL() ? 'webgl' : 'video')
   }, [active, mode])
 
   useEffect(() => {
     if (mode !== 'video' || !active) return
     const player = video.current
     let cancelled = false
-    player.play().catch(() => {
-      if (!cancelled) setPaused(true)
-    })
+    player.playbackRate = reduced ? .5 : 1
+    function clearRetry() {
+      window.removeEventListener('pointerdown', play)
+      window.removeEventListener('keydown', play)
+    }
+    function play() {
+      clearRetry()
+      player.play().catch(error => {
+        if (cancelled) return
+        setReady(false)
+        if (error.name === 'NotAllowedError') {
+          window.addEventListener('pointerdown', play)
+          window.addEventListener('keydown', play)
+        }
+      })
+    }
+    play()
     return () => {
       cancelled = true
+      clearRetry()
       player.pause()
     }
-  }, [mode, active])
+  }, [mode, active, reduced])
 
   useEffect(() => {
-    if (!active || mode !== 'webgl') return
+    if (reduced || !active || mode !== 'webgl') return
     function move(event) {
       if (event.pointerType !== 'mouse') return
       pointer.current.x = 2 * event.clientX / window.innerWidth - 1
@@ -90,25 +100,21 @@ export default function HeroVisual() {
     }
     window.addEventListener('pointermove', move)
     return () => window.removeEventListener('pointermove', move)
-  }, [active, mode])
+  }, [active, mode, reduced])
 
   return (
-    <div ref={root} className={styles.visual} data-parallax="" data-ready={ready}>
-      <button className={styles.control} aria-label={paused ? 'Play 3D animation' : 'Pause 3D animation'}
-        onClick={() => setPaused(value => !value)}>
-        {paused ? <><Play /> Play</> : <Pause />}
-      </button>
+    <div ref={root} className={styles.visual} data-parallax="" data-ready={ready} aria-hidden="true">
       {mode === 'webgl' && (
         <SceneBoundary onFailure={fallback}>
           <Suspense fallback={null}>
-            <Scene pointer={pointer} active={active} onReady={() => setReady(true)} onFailure={fallback} />
+            <Scene reduced={reduced} pointer={pointer} active={active} onReady={() => setReady(true)} onFailure={fallback} />
           </Suspense>
         </SceneBoundary>
       )}
       {mode === 'video' && (
-        <video ref={video} src={loop} muted loop playsInline aria-hidden="true"
+        <video ref={video} src={loop} muted loop playsInline disablePictureInPicture controls={false}
           onPlaying={() => setReady(true)}
-          onError={() => { setReady(false); setPaused(true); setMode('poster') }} />
+          onError={() => setReady(false)} />
       )}
     </div>
   )

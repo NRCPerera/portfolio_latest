@@ -6,9 +6,16 @@
     <title>Ridma Chalana | Software Engineer &amp; AI Enthusiast</title>
     <meta name="description" content="Portfolio of Ridma Chalana, showcasing software engineering projects, full-stack development, mobile applications, AI research and technical experience." />
     <meta name="theme-color" content="#080B12" />
+    <script>
+      try {
+        if (localStorage.getItem('theme') === 'light') {
+          document.documentElement.dataset.theme = 'light'
+          document.querySelector('meta[name="theme-color"]').content = '#f6f9fe'
+        }
+      } catch { /* Storage may be blocked. */ }
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href="https://portfolio-latest-five-gold.vercel.app/" />
-    <link rel="preload" href="/src/components/hero-poster.webp" as="image" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Ridma Chalana | Software Engineer &amp; AI Enthusiast" />
     <meta property="og:description" content="Explore GetFit, Green Build and Technical Document Agent, from mobile development to applied AI research." />
