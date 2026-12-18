@@ -1,48 +1,33 @@
-import { motion, useInView } from 'framer-motion'
-import { useRef } from 'react'
+import { Cloud, CodeXml, Database, BrainCircuit, PanelsTopLeft, Server } from 'lucide-react'
 import { skillCategories } from '../data/skills'
+import { Badges, Heading, Reveal } from './Shared'
 import styles from './Skills.module.css'
 
-const Skills = () => {
-  const ref = useRef(null)
-  const isInView = useInView(ref, { once: true, margin: '-100px' })
+const icons = {
+  programming: CodeXml,
+  frontend: PanelsTopLeft,
+  backend: Server,
+  databases: Database,
+  cloud: Cloud,
+  research: BrainCircuit,
+}
 
+export default function Skills() {
   return (
-    <section id="skills" className={`section ${styles.skills}`} ref={ref}>
-      <motion.div
-        initial={{ opacity: 0, x: -30 }}
-        animate={isInView ? { opacity: 1, x: 0 } : {}}
-        transition={{ duration: 0.6 }}
-      >
-        <div className="section-label">02 / Skills</div>
-        <h2 className="section-title">Tech Arsenal</h2>
-      </motion.div>
-
-      <div className={styles.skillsGrid}>
-        {skillCategories.map((cat, i) => (
-          <motion.div
-            key={cat.id}
-            className={styles.skillCard}
-            initial={{ opacity: 0, y: 40 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.5, delay: 0.15 * i }}
-          >
-            <div className={styles.skillCardHeader}>
-              <div className={styles.skillIcon}>{cat.icon}</div>
-              <h3 className={styles.skillLabel}>{cat.label}</h3>
-            </div>
-            <div className={styles.skillTags}>
-              {cat.skills.map((skill) => (
-                <span key={skill} className={styles.skillTag}>
-                  {skill}
-                </span>
-              ))}
-            </div>
-          </motion.div>
-        ))}
+    <section className="wrap section" id="skills">
+      <Heading label="Skills">Tools and techniques</Heading>
+      <div className={styles.skills}>
+        {skillCategories.map(({ id, label, skills, context }) => {
+          const Icon = icons[id]
+          return (
+            <Reveal key={id} className={styles.skill}>
+              <h3><Icon aria-hidden="true" />{label}</h3>
+              <Badges items={skills} />
+              <p>{context}</p>
+            </Reveal>
+          )
+        })}
       </div>
     </section>
   )
 }
-
-export default Skills

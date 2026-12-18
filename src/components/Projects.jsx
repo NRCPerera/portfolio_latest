@@ -1,121 +1,163 @@
-import { useState, useRef, useCallback } from 'react'
-import { motion, useInView, AnimatePresence } from 'framer-motion'
-import { projects } from '../data/projects'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { ArrowUpRight, Code2, X } from 'lucide-react'
+import { archive, featured } from '../data/projects'
+import { Badges, Heading } from './Shared'
 import styles from './Projects.module.css'
 
-const Projects = () => {
-  const [selected, setSelected] = useState(null)
-  const ref = useRef(null)
-  const isInView = useInView(ref, { once: true, margin: '-100px' })
+function External({ href, children }) {
+  return <a href={href} target="_blank" rel="noopener noreferrer">{children} <ArrowUpRight /></a>
+}
 
-  const closeModal = useCallback(() => setSelected(null), [])
+function tilt(event) {
+  if (event.pointerType !== 'mouse' || event.buttons ||
+    !window.matchMedia('(min-width: 961px) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return
+  const card = event.currentTarget
+  const bounds = card.getBoundingClientRect()
+  const x = (event.clientX - bounds.left) / bounds.width - .5
+  const y = (event.clientY - bounds.top) / bounds.height - .5
+  card.style.setProperty('--pitch', -y * 3 + 'deg')
+  card.style.setProperty('--yaw', x * 4 + 'deg')
+}
 
-  // Close on Escape key
-  const handleKeyDown = useCallback(
-    (e) => {
-      if (e.key === 'Escape') closeModal()
-    },
-    [closeModal]
-  )
-
+function ProjectCard({ project, onOpen }) {
+  const [image, alt] = project.images[0]
   return (
-    <section id="projects" className={`section ${styles.projects}`} ref={ref}>
-      <motion.div
-        initial={{ opacity: 0, x: -30 }}
-        animate={isInView ? { opacity: 1, x: 0 } : {}}
-        transition={{ duration: 0.6 }}
-      >
-        <div className="section-label">03 / Projects</div>
-        <h2 className="section-title">What I've Built</h2>
-      </motion.div>
-
-      <div className={styles.projectsGrid}>
-        {projects.map((project, i) => (
-          <motion.div
-            key={project.id}
-            className={styles.projectCard}
-            initial={{ opacity: 0, y: 40 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.5, delay: 0.1 * i }}
-            onClick={() => setSelected(project)}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => e.key === 'Enter' && setSelected(project)}
-          >
-            <div className={styles.projectHeader}>
-              <h3 className={styles.projectName}>{project.name}</h3>
-              <span className={styles.projectYear}>{project.year}</span>
-            </div>
-            <p className={styles.projectDesc}>{project.description}</p>
-            <div className={styles.projectStack}>
-              {project.stack.map((tech) => (
-                <span key={tech} className={styles.stackTag}>
-                  {tech}
-                </span>
-              ))}
-            </div>
-            <button
-              className={styles.viewBtn}
-              onClick={(e) => {
-                e.stopPropagation()
-                setSelected(project)
-              }}
-            >
-              View Details
-            </button>
-          </motion.div>
-        ))}
+    <article className={styles.card} data-reveal="" onPointerMove={tilt}>
+      <div className={styles.cover} data-project={project.slug}>
+        <img loading="lazy" decoding="async" src={image} alt={alt} />
+        {project.sample && <img loading="lazy" src={project.images[1][0]} alt="Predicted wall mask" />}
       </div>
+      <div className={styles.body}>
+        <small>{project.category}</small>
+        <h3>{project.name}</h3>
+        <p>{project.description}</p>
+        <span className={styles.status}>{project.status}</span>
+        <Badges items={project.stack.slice(0, 4)} />
+        <div className={styles.links}>
+          <a className={styles.view} href={'#project/' + project.slug}
+            aria-label={'View Project: ' + project.name} onClick={event => onOpen(event, project)}>
+            View Project <ArrowUpRight />
+          </a>
+          {project.github && <External href={project.github}>GitHub<span className="sr-only"> for {project.name}</span></External>}
+        </div>
+      </div>
+    </article>
+  )
+}
 
-      {/* Modal Overlay */}
-      <AnimatePresence>
-        {selected && (
-          <motion.div
-            className={styles.overlay}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            onClick={closeModal}
-            onKeyDown={handleKeyDown}
-            tabIndex={-1}
-          >
-            <motion.div
-              className={styles.modal}
-              initial={{ opacity: 0, y: 40, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 40, scale: 0.95 }}
-              transition={{ duration: 0.4, ease: [0.34, 1.56, 0.64, 1] }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <button
-                className={styles.modalClose}
-                onClick={closeModal}
-                aria-label="Close modal"
-              >
-                ✕
-              </button>
-              <h3 className={styles.modalName}>{selected.name}</h3>
-              <span className={styles.modalYear}>{selected.year}</span>
-              <p className={styles.modalDesc}>{selected.description}</p>
-              <div className={styles.modalStack}>
-                {selected.stack.map((tech) => (
-                  <span key={tech} className={styles.stackTag}>
-                    {tech}
-                  </span>
-                ))}
-              </div>
-              <ul className={styles.modalBullets}>
-                {selected.bullets.map((bullet, i) => (
-                  <li key={i}>{bullet}</li>
-                ))}
-              </ul>
-            </motion.div>
-          </motion.div>
+function Gallery({ project }) {
+  return (
+    <section>
+      <h4>{project.sample ? 'From drawing to quantities' : 'Application screenshots'}</h4>
+      {project.sample && <p>{project.sample.note}</p>}
+      <div className={styles.gallery} data-project={project.slug}>
+        {project.images.map(([src, caption]) => (
+          <figure key={src}>
+            <a href={src} target="_blank" rel="noopener noreferrer" aria-label={'Open full image: ' + caption}>
+              <img decoding="async" src={src} alt={caption} />
+            </a>
+            <figcaption>{caption} <ArrowUpRight /></figcaption>
+          </figure>
+        ))}
+        {project.sample && (
+          <dl>
+            {project.sample.quantities.map(([label, value]) => (
+              <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+            ))}
+          </dl>
         )}
-      </AnimatePresence>
+      </div>
     </section>
   )
 }
 
-export default Projects
+function CaseStudy({ project, onClose }) {
+  const dialog = useRef(null)
+  useLayoutEffect(() => {
+    const element = dialog.current
+    element.showModal()
+    return () => element.close()
+  }, [])
+
+  return (
+    <dialog ref={dialog} className={styles.dialog} aria-labelledby="study-title"
+      onCancel={event => { event.preventDefault(); onClose() }}
+      onClick={event => { if (event.target === dialog.current) onClose() }}>
+      <div className={styles.sheet}>
+        <header>
+          <small>{project.status} · {project.year}</small>
+          <button aria-label="Close case study" onClick={onClose}><X /></button>
+        </header>
+        <h3 id="study-title">{project.name}</h3>
+        <p>{project.description}</p>
+        <Badges items={project.stack} />
+        {project.github && (
+          <div className={styles.links}>
+            <External href={project.github}><Code2 /> GitHub</External>
+            {project.links?.map(([label, url]) => <External key={url} href={url}>{label}</External>)}
+          </div>
+        )}
+        <div className={styles.columns}>
+          <section><h4>Problem</h4><p>{project.problem}</p></section>
+          <section><h4>Solution</h4><p>{project.solution}</p></section>
+        </div>
+        <section className={styles.role}><h4>My contribution</h4><p>{project.contribution}</p></section>
+        <Gallery project={project} />
+        <section><h4>Architecture</h4><p>{project.architecture}</p></section>
+        <section><h4>Engineering challenge</h4><p>{project.challenge}</p></section>
+        <section><h4>Results</h4><p>{project.result}</p></section>
+      </div>
+    </dialog>
+  )
+}
+
+function currentStudy() {
+  return featured.find(project => location.hash === '#project/' + project.slug)
+}
+
+export default function Projects() {
+  const [selected, setSelected] = useState(currentStudy)
+  useEffect(() => {
+    const sync = () => setSelected(currentStudy())
+    window.addEventListener('hashchange', sync)
+    return () => window.removeEventListener('hashchange', sync)
+  }, [])
+
+  function open(event, project) {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    history.pushState({ fromProjects: true }, '', event.currentTarget.hash)
+    setSelected(project)
+  }
+
+  function close() {
+    if (history.state?.fromProjects) history.back()
+    else {
+      history.replaceState(null, '', '#projects')
+      setSelected(null)
+      document.getElementById('projects').scrollIntoView({ behavior: 'instant' })
+    }
+  }
+
+  return (
+    <section className="wrap section" id="projects">
+      <Heading label="Projects">Selected work</Heading>
+      <div className={styles.cards}>
+        {featured.map(project => <ProjectCard key={project.id} project={project} onOpen={open} />)}
+      </div>
+      <div className={styles.archive}>
+        <h3>More projects</h3>
+        {archive.map(project => (
+          <details key={project.id}>
+            <summary>{project.name} <small>{project.year}</small></summary>
+            <p>{project.description}</p>
+            <Badges items={project.stack} />
+            <ul className={styles.notes}>{project.bullets.map(item => <li key={item}>{item}</li>)}</ul>
+            {project.github && <div className={styles.links}><External href={project.github}>GitHub</External></div>}
+          </details>
+        ))}
+      </div>
+      {selected && <CaseStudy key={selected.id} project={selected} onClose={close} />}
+    </section>
+  )
+}

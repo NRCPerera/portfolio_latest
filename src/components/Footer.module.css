@@ -1,0 +1,2 @@
+.footer { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; padding-block: 30px; border-top: 1px solid var(--line); }
+.footer a:last-child { display: flex; align-items: center; gap: 6px; margin-left: auto; font-size: .88rem; }

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://portfolio-latest-five-gold.vercel.app/sitemap.xml

@@ -1,252 +1,104 @@
 .hero {
-  position: relative;
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   overflow: hidden;
-  z-index: 1;
+  background: radial-gradient(ellipse 48% 63% at 78% 47%, #10274a91, transparent);
 }
-
-.heroContent {
-  position: relative;
-  z-index: 2;
-  text-align: center;
-  max-width: 800px;
-  padding: 0 5vw;
-}
-
-/* Orbit ring around name */
-.orbitContainer {
-  position: relative;
-  display: inline-block;
-  margin-bottom: 24px;
-}
-
-.orbitRing {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 110%;
-  height: 140%;
-  transform: translate(-50%, -50%);
-  border: 1px solid rgba(0, 212, 255, 0.15);
-  border-radius: 50%;
-  animation: orbit 20s linear infinite;
-  pointer-events: none;
-}
-
-.orbitRing::before {
-  content: '';
-  position: absolute;
-  top: -3px;
-  left: 50%;
-  width: 6px;
-  height: 6px;
-  background: var(--accent-cyan);
-  border-radius: 50%;
-  box-shadow: 0 0 12px var(--accent-cyan), 0 0 24px rgba(0, 212, 255, 0.3);
-}
-
-.orbitRing2 {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 125%;
-  height: 160%;
-  transform: translate(-50%, -50%);
-  border: 1px solid rgba(0, 212, 255, 0.06);
-  border-radius: 50%;
-  animation: orbit 35s linear infinite reverse;
-  pointer-events: none;
-}
-
-.heroName {
-  font-family: var(--font-display);
-  font-size: clamp(3rem, 8vw, 6rem);
-  font-weight: 800;
-  letter-spacing: -2px;
-  line-height: 1;
-  color: var(--text-primary);
-  position: relative;
-}
-
-/* Glitch effect layers */
-.glitchLayer {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  font-family: var(--font-display);
-  font-size: clamp(3rem, 8vw, 6rem);
-  font-weight: 800;
-  letter-spacing: -2px;
-  line-height: 1;
-  display: flex;
+.inner {
+  min-height: clamp(600px, 85svh, 860px);
+  display: grid;
+  grid-template-columns: 52% 48%;
   align-items: center;
-  justify-content: center;
-  pointer-events: none;
-  opacity: 0;
-  animation: glitch 3s ease-in-out infinite;
+  padding-block: clamp(40px, 6svh, 76px);
 }
-
-.glitchCyan {
-  color: var(--accent-cyan);
-  animation-delay: 0.05s;
-}
-
-.glitchAmber {
-  color: var(--accent-amber);
-  animation-delay: 0.1s;
-}
-
-.heroName:hover .glitchLayer {
-  opacity: 0.6;
-}
-
-/* Typewriter role title */
-.roleWrapper {
-  height: 40px;
+.copy { position: relative; z-index: 1; }
+.copy .role {
   display: flex;
+  gap: 14px;
   align-items: center;
-  justify-content: center;
-  margin-top: 20px;
-  margin-bottom: 32px;
-}
-
-.roleText {
-  font-family: var(--font-mono);
-  font-size: clamp(0.9rem, 2vw, 1.15rem);
-  color: var(--accent-cyan);
-  position: relative;
-}
-
-.cursor {
-  display: inline-block;
-  width: 2px;
-  height: 1.2em;
-  background: var(--accent-cyan);
-  margin-left: 4px;
-  vertical-align: text-bottom;
-  animation: typewriter-blink 0.8s step-end infinite;
-}
-
-.heroSub {
-  font-family: var(--font-mono);
-  font-size: 0.9rem;
-  color: var(--text-secondary);
-  margin-bottom: 40px;
-  letter-spacing: 0.5px;
-}
-
-/* CTA Buttons */
-.ctaGroup {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.ctaPrimary {
-  position: relative;
-  padding: 14px 32px;
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: var(--bg-primary);
-  background: var(--accent-cyan);
-  border: none;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  overflow: hidden;
-  transition: all var(--transition-fast);
-  letter-spacing: 0.5px;
-}
-
-.ctaPrimary::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
-  opacity: 0;
-  transition: opacity var(--transition-fast);
-}
-
-.ctaPrimary:hover::before {
-  opacity: 1;
-}
-
-.ctaPrimary:hover {
-  box-shadow: 0 0 30px rgba(0, 212, 255, 0.4), 0 0 60px rgba(0, 212, 255, 0.15);
-  transform: translateY(-2px);
-}
-
-.ctaGhost {
-  padding: 14px 32px;
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: var(--text-primary);
-  background: transparent;
-  border: 1px solid var(--border-accent);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition: all var(--transition-fast);
-  letter-spacing: 0.5px;
-}
-
-.ctaGhost:hover {
-  background: var(--accent-cyan-dim);
-  border-color: var(--accent-cyan);
-  color: var(--accent-cyan);
-  box-shadow: 0 0 20px rgba(0, 212, 255, 0.15);
-  transform: translateY(-2px);
-}
-
-/* Scroll indicator */
-.scrollIndicator {
-  position: absolute;
-  bottom: 40px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  z-index: 2;
-}
-
-.scrollText {
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  color: var(--text-tertiary);
-  letter-spacing: 2px;
+  color: var(--cyan);
+  font-size: .83rem;
+  font-weight: 600;
+  letter-spacing: .15em;
   text-transform: uppercase;
 }
-
-.scrollLine {
-  width: 1px;
-  height: 40px;
-  background: linear-gradient(to bottom, var(--accent-cyan), transparent);
-  animation: float 2s ease-in-out infinite;
+.role::before {
+  content: '';
+  width: 30px;
+  height: 14px;
+  transform: skewX(-30deg);
+  background: repeating-linear-gradient(90deg, var(--blue) 0 5px, transparent 5px 10px);
 }
-
-@media (max-width: 768px) {
-  .heroName {
-    letter-spacing: -1px;
-  }
-
-  .ctaGroup {
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .ctaPrimary,
-  .ctaGhost {
-    width: 100%;
-    max-width: 280px;
-    text-align: center;
-  }
+.copy h1 {
+  margin: 20px 0 24px;
+  font-weight: 800;
+  font-size: clamp(2.7rem, 5.97vw, 4.86rem);
+  line-height: 1.07;
+  letter-spacing: -.055em;
+}
+.copy h1 span { color: var(--blue); }
+.copy .intro { max-width: 46ch; line-height: 1.7; color: #b5bfd0; font-size: clamp(1rem, 1.32vw, 1.15rem); }
+.copy :global(.actions) { display: flex; margin: 32px 0 18px; }
+.visual {
+  position: relative;
+  width: 112%;
+  margin-left: -3%;
+  aspect-ratio: 1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 44% 46% at 44% 46%, #16499188, transparent);
+}
+.visual::after {
+  content: '';
+  position: absolute;
+  inset: 88% 15% 2%;
+  background: radial-gradient(ellipse, #2a71e52b, transparent 68%);
+}
+.visual::before, .visual > div { position: absolute !important; inset: 0; transition: opacity .55s; }
+.visual::before { content: ''; background: url('./hero-poster.webp') center / contain no-repeat; }
+.visual > div, .visual[data-ready="true"]::before { opacity: 0; }
+.visual[data-ready="true"] > div { opacity: 1; }
+.control {
+  pointer-events: auto;
+  position: absolute;
+  right: 6%;
+  bottom: 6%;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #495d79;
+  border-radius: 50%;
+  background: var(--secondary);
+}
+.control:hover { color: var(--cyan); border-color: currentColor; }
+@media (prefers-reduced-motion: reduce) {
+  .control { display: none; }
+}
+@keyframes enter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+  .copy > * { animation: enter .58s ease-out backwards; }
+  .copy h1 { animation-delay: .06s; }
+  .copy .intro { animation-delay: .12s; }
+  .copy > div { animation-delay: .18s; }
+}
+@media (max-width: 960px) {
+  .copy :global(.button) { padding-inline: 14px; }
+}
+@media (max-width: 760px) {
+  .inner { grid-template-columns: 100%; min-height: auto; padding-block: 44px 16px; justify-items: center; }
+  .copy { text-align: center; }
+  .hero { background-position: center bottom; background-size: 100% 60%; background-repeat: no-repeat; }
+  .copy .role { justify-content: center; font-size: .72rem; }
+  .copy h1 { font-size: clamp(2.4rem, 11.4vw, 4rem); margin: 14px 0 18px; }
+  .copy .intro { font-size: .98rem; margin-inline: auto; text-wrap: pretty; }
+  .copy :global(.actions) { margin: 24px 0 10px; justify-content: center; gap: 10px; }
+  .visual { width: min(92vw, 410px); margin: 0; }
+}
+@media (max-width: 440px) {
+  .copy :global(.button) { font-size: .84rem; padding-inline: 10px; gap: 6px; }
+}
+@media (max-width: 359px) {
+  .copy :global(.button) { width: 100%; }
 }

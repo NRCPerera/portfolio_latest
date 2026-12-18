@@ -1,87 +1,70 @@
-import { useState, useEffect } from 'react'
-import { motion } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
+import { Menu, X } from 'lucide-react'
+import { Brand } from './Shared'
 import styles from './Navbar.module.css'
 
-const navItems = [
-  { label: 'About', href: '#about', index: '01' },
-  { label: 'Skills', href: '#skills', index: '02' },
-  { label: 'Projects', href: '#projects', index: '03' },
-  { label: 'Certifications', href: '#certs', index: '04' },
-  { label: 'Contact', href: '#contact', index: '05' },
-]
+const links = ['Home', 'About', 'Experience', 'Projects', 'Skills', 'Contact']
+const sectionId = label => label === 'Home' ? 'hero' : label.toLowerCase()
 
-const Navbar = () => {
-  const [scrolled, setScrolled] = useState(false)
-  const [menuOpen, setMenuOpen] = useState(false)
+export default function Navbar() {
+  const [open, setOpen] = useState(false)
+  const [active, setActive] = useState('Home')
+  const toggle = useRef(null)
+  const nav = useRef(null)
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50)
+    if (!open) return
+    const desktop = window.matchMedia('(min-width: 761px)')
+    const close = () => setOpen(false)
+    const outside = event => {
+      if (!nav.current.contains(event.target)) close()
     }
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
+    desktop.addEventListener('change', close)
+    document.addEventListener('pointerdown', outside)
+    return () => {
+      desktop.removeEventListener('change', close)
+      document.removeEventListener('pointerdown', outside)
+    }
+  }, [open])
+
+  useEffect(() => {
+    const sections = links.map(label => document.getElementById(sectionId(label)))
+    function update() {
+      const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
+      const index = sections.findLastIndex(section => section.getBoundingClientRect().top <= 120)
+      setActive(atEnd ? 'Contact' : links[index] || 'Home')
+    }
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
   }, [])
 
-  const handleLinkClick = () => {
-    setMenuOpen(false)
-  }
-
   return (
-    <motion.nav
-      className={`${styles.navbar} ${scrolled ? styles.scrolled : ''}`}
-      initial={{ y: -80, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.6, ease: [0.34, 1.56, 0.64, 1] }}
-    >
-      <div className={styles.navInner}>
-        <a href="#hero" className={styles.logo}>
-          RC<span className={styles.logoDot}>.</span>
-        </a>
-
-        <ul className={styles.navLinks}>
-          {navItems.map((item, i) => (
-            <li key={item.label}>
-              <motion.a
-                href={item.href}
-                className={styles.navLink}
-                initial={{ y: -20, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.1 * i + 0.3, duration: 0.4 }}
-              >
-                <span className={styles.navIndex}>{item.index}</span>
-                {item.label}
-              </motion.a>
-            </li>
+    <nav ref={nav} className={styles.nav} aria-label="Main"
+      onBlur={e => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false) }}
+      onKeyDown={e => {
+        if (e.key === 'Escape' && open) {
+          setOpen(false)
+          toggle.current.focus()
+        }
+      }}>
+      <div className={`wrap ${styles.row}`} onClick={e => { if (e.target.closest('a')) setOpen(false) }}>
+        <Brand />
+        <button className={styles.toggle} ref={toggle} aria-controls="navigation"
+          aria-label={open ? 'Close navigation' : 'Open navigation'} aria-expanded={open}
+          onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
+        <div id="navigation" className={`${styles.links} ${open ? styles.open : ''}`}>
+          {links.map(label => (
+            <a key={label} href={'#' + sectionId(label)} aria-current={active === label ? 'location' : undefined}>
+              {label}
+            </a>
           ))}
-        </ul>
-
-        <div
-          className={`${styles.hamburger} ${menuOpen ? styles.open : ''}`}
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label="Toggle menu"
-          role="button"
-          tabIndex={0}
-        >
-          <span />
-          <span />
-          <span />
         </div>
       </div>
-
-      <div className={`${styles.mobileMenu} ${menuOpen ? styles.open : ''}`}>
-        {navItems.map((item) => (
-          <a
-            key={item.label}
-            href={item.href}
-            className={styles.mobileLink}
-            onClick={handleLinkClick}
-          >
-            {item.label}
-          </a>
-        ))}
-      </div>
-    </motion.nav>
+    </nav>
   )
 }
-
-export default Navbar
