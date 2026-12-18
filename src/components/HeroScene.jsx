@@ -48,12 +48,21 @@ function profile(radius, height) {
 }
 
 const bands = [
-  [-1.33, .51, .09], [-1.04, 1.01, .15], [-.61, 1.37, .225],
-  [-.105, 1.54, .29], [.42, 1.46, .25], [.91, 1.16, .19], [1.28, .68, .135],
-].map(([y, radius, height]) => ({ y, radius, height, shape: profile(radius, height) }))
+  // Height above the core, radius, thickness, tilt and signed radians per second.
+  [-1.33, .51, .09, .125, .64],
+  [-1.04, 1.01, .15, .074, -.49],
+  [-.61, 1.37, .225, .072, .39],
+  [-.105, 1.54, .29, .064, -.32],
+  [.42, 1.46, .25, .077, .43],
+  [.91, 1.16, .19, .084, -.54],
+  [1.28, .68, .135, .112, .69],
+].map(([y, radius, height, tilt, speed]) => ({
+  y, radius, height, tilt, speed, shape: profile(radius, height),
+}))
 
 function Sculpture({ pointer, onReady, onFailure }) {
   const group = useRef()
+  const orbits = useRef([])
   const keyLight = useRef()
   const dust = useRef()
   const time = useRef(0)
@@ -76,7 +85,7 @@ function Sculpture({ pointer, onReady, onFailure }) {
   }, [gl, map, onFailure])
 
   useFrame((_, delta) => {
-    const dt = Math.min(delta, .05)
+    const dt = Math.min(delta, .12)
     if (!time.current) onReady()
     time.current += dt
     const t = time.current
@@ -86,10 +95,16 @@ function Sculpture({ pointer, onReady, onFailure }) {
     const light = keyLight.current.position
     light.x = MathUtils.damp(light.x, -1.55 + x * .48, 4, dt)
     light.y = MathUtils.damp(light.y, .68 - y * .38, 4, dt)
-    object.rotation.x = MathUtils.damp(object.rotation.x, .35 + .105 * Math.sin(t * .46) + y * .18, 4, dt)
-    object.rotation.z = MathUtils.damp(object.rotation.z, -.59 + .09 * Math.sin(t * .36) + x * .19, 4, dt)
-    object.rotation.y = .23 * Math.sin(t * .34)
+    object.rotation.x = MathUtils.damp(object.rotation.x, .39 + .23 * Math.sin(t * .8) + y * .15, 4, dt)
+    object.rotation.z = MathUtils.damp(object.rotation.z, -.59 + .32 * Math.sin(t * .65) + x * .19, 4, dt)
+    object.rotation.y = .35 * Math.sin(t * .56)
     object.position.y = .055 * Math.sin(t * .85)
+    // Each pivot is at the core. Spin the tilted axis so the ring itself
+    // changes orientation, even when the highlight is behind the sphere.
+    for (let i = 0; i < bands.length; i++) {
+      const { speed, tilt } = bands[i]
+      orbits.current[i].rotation.set(tilt, t * speed * 2.2 + i * 2.4, 0, 'YXZ')
+    }
     dust.current.rotation.y = t * .027
     dust.current.rotation.z = t * .016
   })
@@ -106,16 +121,27 @@ function Sculpture({ pointer, onReady, onFailure }) {
             clearcoat={1} clearcoatRoughness={.06} envMap={map} envMapIntensity={1.7} />
         </mesh>
         {bands.map(({ y, radius, height, shape }, index) => (
-          <group key={y} position={[0, y, 0]}>
-            <mesh>
-              <latheGeometry args={[shape, compact ? 80 : 128]} />
-              <meshStandardMaterial color="#abc2e2" envMap={map} envMapIntensity={2.25}
-                metalness={.96} roughness={.185} />
-            </mesh>
-            <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, height / 2, 0]}>
-              <torusGeometry args={[radius - .02, .008, 6, compact ? 64 : 96]} />
-              <meshBasicMaterial color={index === 3 || index === 5 ? '#53deff' : '#87a3c5'} />
-            </mesh>
+          <group key={y} ref={pivot => { orbits.current[index] = pivot }}>
+            <group position={[0, y, 0]}>
+              <mesh>
+                <latheGeometry args={[shape, compact ? 80 : 128]} />
+                <meshStandardMaterial color="#abc2e2" envMap={map} envMapIntensity={2.25}
+                  metalness={.96} roughness={.185} />
+              </mesh>
+              <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, height / 2, 0]}>
+                <torusGeometry args={[radius - .02, .008, 6, compact ? 64 : 96]} />
+                <meshBasicMaterial color={index === 3 || index === 5 ? '#53deff' : '#87a3c5'} />
+              </mesh>
+              {/* Opposing inlays keep the spin visible on both sides of the core. */}
+              <mesh>
+                <cylinderGeometry args={[radius + .003, radius + .003, height * .26, 14, 1, true, 0, .65]} />
+                <meshBasicMaterial color="#63e7ff" />
+              </mesh>
+              <mesh rotation={[0, Math.PI, 0]}>
+                <cylinderGeometry args={[radius + .003, radius + .003, height * .26, 9, 1, true, 0, .4]} />
+                <meshBasicMaterial color="#82baff" />
+              </mesh>
+            </group>
           </group>
         ))}
       </group>

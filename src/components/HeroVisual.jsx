@@ -1,8 +1,10 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import styles from './Hero.module.css'
 import { Pause, Play } from 'lucide-react'
+import loop from './rings.mp4'
 
 const Scene = lazy(() => import('./HeroScene'))
+const motionQuery = '(prefers-reduced-motion: reduce)'
 
 class SceneBoundary extends Component {
   state = { failed: false }
@@ -11,60 +13,76 @@ class SceneBoundary extends Component {
   render() { return this.state.failed ? null : this.props.children }
 }
 
+function supportsWebGL() {
+  try {
+    const context = document.createElement('canvas').getContext('webgl2')
+    context?.getExtension('WEBGL_lose_context')?.loseContext()
+    return Boolean(context)
+  } catch {
+    return false
+  }
+}
+
 export default function HeroVisual() {
   const root = useRef(null)
-  const supported = useRef(undefined)
+  const video = useRef(null)
   const pointer = useRef({ x: 0, y: 0 })
-  const [enabled, setEnabled] = useState(false)
-  const [active, setActive] = useState(false)
+  const [mode, setMode] = useState('poster')
+  const [visible, setVisible] = useState(false)
   const [ready, setReady] = useState(false)
-  const [failed, setFailed] = useState(false)
   const [paused, setPaused] = useState(() =>
-    matchMedia('(max-width: 760px)').matches || Boolean(navigator.connection?.saveData) ||
+    matchMedia(motionQuery).matches || Boolean(navigator.connection?.saveData) ||
     navigator.deviceMemory <= 2 || /^(slow-)?2g$/.test(navigator.connection?.effectiveType)
   )
-  const fail = useCallback(() => setFailed(true), [])
+  const active = visible && !paused
+  const fallback = useCallback(() => {
+    setReady(false)
+    setMode('video')
+  }, [])
 
   useEffect(() => {
-    if (failed) return
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const element = root.current
-    let visible = false
+    const motion = matchMedia(motionQuery)
+    const preferenceChanged = () => setPaused(motion.matches)
+    let inView = false
     function update() {
-      const play = visible && !document.hidden && !motion.matches && !paused &&
-        !document.querySelector('dialog[open]')
-      if (play && supported.current === undefined) {
-        const context = document.createElement('canvas').getContext('webgl2')
-        supported.current = Boolean(context)
-        if (!supported.current) setFailed(true)
-        context?.getExtension('WEBGL_lose_context')?.loseContext()
-      }
-      if (play && supported.current) setEnabled(true)
-      if (motion.matches) {
-        setEnabled(false)
-        setReady(false)
-      }
-      setActive(Boolean(play && supported.current))
+      setVisible(inView && !document.hidden && !document.querySelector('dialog[open]'))
     }
     const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting
+      inView = entry.isIntersecting
       update()
     })
-    observer.observe(element)
+    observer.observe(root.current)
     const dialogs = new MutationObserver(update)
     dialogs.observe(document.getElementById('projects'), { childList: true })
     document.addEventListener('visibilitychange', update)
-    motion.addEventListener('change', update)
+    motion.addEventListener('change', preferenceChanged)
     return () => {
       observer.disconnect()
       dialogs.disconnect()
       document.removeEventListener('visibilitychange', update)
-      motion.removeEventListener('change', update)
+      motion.removeEventListener('change', preferenceChanged)
     }
-  }, [failed, paused])
+  }, [])
 
   useEffect(() => {
-    if (!active || failed) return
+    if (active && mode === 'poster') setMode(supportsWebGL() ? 'webgl' : 'video')
+  }, [active, mode])
+
+  useEffect(() => {
+    if (mode !== 'video' || !active) return
+    const player = video.current
+    let cancelled = false
+    player.play().catch(() => {
+      if (!cancelled) setPaused(true)
+    })
+    return () => {
+      cancelled = true
+      player.pause()
+    }
+  }, [mode, active])
+
+  useEffect(() => {
+    if (!active || mode !== 'webgl') return
     function move(event) {
       if (event.pointerType !== 'mouse') return
       pointer.current.x = 2 * event.clientX / window.innerWidth - 1
@@ -72,22 +90,25 @@ export default function HeroVisual() {
     }
     window.addEventListener('pointermove', move)
     return () => window.removeEventListener('pointermove', move)
-  }, [active, failed])
+  }, [active, mode])
 
   return (
-    <div ref={root} className={styles.visual} data-parallax="" data-ready={ready && !failed}>
-      {!failed && (
-        <button className={styles.control} aria-label={paused ? 'Play 3D animation' : 'Pause 3D animation'}
-          onClick={() => setPaused(value => !value)}>
-          {paused ? <Play /> : <Pause />}
-        </button>
-      )}
-      {enabled && !failed && (
-        <SceneBoundary onFailure={fail}>
+    <div ref={root} className={styles.visual} data-parallax="" data-ready={ready}>
+      <button className={styles.control} aria-label={paused ? 'Play 3D animation' : 'Pause 3D animation'}
+        onClick={() => setPaused(value => !value)}>
+        {paused ? <><Play /> Play</> : <Pause />}
+      </button>
+      {mode === 'webgl' && (
+        <SceneBoundary onFailure={fallback}>
           <Suspense fallback={null}>
-            <Scene pointer={pointer} active={active && !paused} onReady={() => setReady(true)} onFailure={fail} />
+            <Scene pointer={pointer} active={active} onReady={() => setReady(true)} onFailure={fallback} />
           </Suspense>
         </SceneBoundary>
+      )}
+      {mode === 'video' && (
+        <video ref={video} src={loop} muted loop playsInline aria-hidden="true"
+          onPlaying={() => setReady(true)}
+          onError={() => { setReady(false); setPaused(true); setMode('poster') }} />
       )}
     </div>
   )
